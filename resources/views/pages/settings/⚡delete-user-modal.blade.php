@@ -19,6 +19,14 @@ new class extends Component {
             'password' => $this->currentPasswordRules(),
         ]);
 
+        $user = Auth::user();
+
+        if ($user->isAdmin() || $user->properties()->withTrashed()->exists()) {
+            $this->addError('password', 'Esta conta não pode ser eliminada porque é de administrador ou tem imóveis.');
+
+            return;
+        }
+
         tap(Auth::user(), $logout(...))->delete();
 
         $this->redirect('/', navigate: true);
